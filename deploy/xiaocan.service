@@ -1,0 +1,23 @@
+# 小蚕惠生活后端的 systemd 托管单元。
+# 放到服务器 /etc/systemd/system/xiaocan.service 后执行：
+#   systemctl daemon-reload && systemctl enable --now xiaocan
+# ⚠️ AUTH_LOCAL_MODE=false 是公网部署铁律：关闭"匿名=机主"兜底，匿名请求一律 401。
+[Unit]
+Description=Xiaocan Backend (Spring Boot 3.4.1, port 10234)
+After=network.target
+
+[Service]
+Type=simple
+# 工作目录决定 H2 库(./data)与日志(./logs)的落盘位置：/opt/xiaocan/data 与 /opt/xiaocan/logs
+WorkingDirectory=/opt/xiaocan
+ExecStart=/usr/bin/java -Xms128m -Xmx768m -jar /opt/xiaocan/backend/xiaocan.jar
+Environment=AUTH_LOCAL_MODE=false
+Environment=SYSTEM_WEB_URL=http://YOUR_SERVER_IP
+Environment=XIAOXIAO_FALLBACK_OWNER_TOKEN=true
+Environment=TZ=Asia/Shanghai
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

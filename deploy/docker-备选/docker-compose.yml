@@ -1,0 +1,46 @@
+services:
+  backend:
+    build: ./backend
+    image: xiaocan-backend:latest
+    container_name: xiaocan-backend
+    restart: unless-stopped
+    environment:
+      # 公网部署必须 false：关闭"匿名=机主"的本地免登录兜底
+      - AUTH_LOCAL_MODE=${AUTH_LOCAL_MODE:-false}
+      # 网站公网地址（微信推送卡片会用到），如 https://xc.example.com
+      - SYSTEM_WEB_URL=${SYSTEM_WEB_URL:-}
+      # 可选：晓晓返利 xx-token（全局兜底用，不填则各用户各自配置）
+      - XIAOXIAO_TOKEN=${XIAOXIAO_TOKEN:-}
+      # 亲友模式默认开：允许没配晓晓 token 的用户借用机主的 token 查询
+      - XIAOXIAO_FALLBACK_OWNER_TOKEN=${XIAOXIAO_FALLBACK_OWNER_TOKEN:-true}
+      - TZ=Asia/Shanghai
+      - JAVA_OPTS=${JAVA_OPTS:--Xms128m -Xmx512m}
+    volumes:
+      # H2 数据库文件：挂载到宿主机 deploy/data，备份/迁移直接拷这个目录
+      - ./data:/app/data
+      - ./logs:/app/logs
+    # 只在 compose 内部网络暴露，公网入口统一走 Caddy
+    expose:
+      - "10234"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: xiaocan-caddy
+    restart: unless-stopped
+    # 80: ACME HTTP-01 验证 + HTTP 跳转；443: HTTPS 业务流量
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - TZ=Asia/Shanghai
+      # .env 里的 DOMAIN：Caddy 据此自动申请并续期 Let's Encrypt 证书
+      - DOMAIN=${DOMAIN:?请在 .env 中设置 DOMAIN=你的域名}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./frontend/dist:/srv/frontend:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

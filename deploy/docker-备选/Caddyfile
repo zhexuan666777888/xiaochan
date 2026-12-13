@@ -1,0 +1,19 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode gzip zstd
+
+	# 后端 API：/api/* 反代到 backend 容器
+	handle /api/* {
+		reverse_proxy backend:10234
+	}
+
+	# 前端静态文件 + SPA 回退（/s/:token/:id 等深链直接落到 index.html）
+	handle {
+		root * /srv/frontend
+		try_files {path} /index.html
+		file_server
+	}
+}

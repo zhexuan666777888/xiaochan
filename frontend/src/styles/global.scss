@@ -1,0 +1,420 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  // 防第三方样式把页面撑出横向滚动条；clip 不产生滚动容器，不影响 position:sticky。
+  // hidden 只作回退：Safari < 16 不支持 clip 时兜住横向溢出（那批设备上 sticky 会失效）
+  overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  background-color: #e8f0fe;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-x: clip;
+  // iOS 底部横条（Home Indicator）安全区：env() 在不支持的平台恒为 0，无副作用
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+// 弹窗落在 iOS 底部横条区域时，底部内容留出安全距离
+.el-dialog {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+// Token dialog global styles
+.token-dialog {
+  .el-dialog {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  }
+
+  .el-dialog__header {
+    background: linear-gradient(180deg, #007aff 0%, #0066e8 100%);
+    padding: 20px;
+    text-align: center;
+  }
+
+  .el-dialog__title {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .el-dialog__body {
+    padding: 30px 25px 20px;
+  }
+}
+
+// Notify config dialog global styles
+.notify-config-dialog {
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+
+  .el-dialog__header {
+    background: linear-gradient(180deg, #007aff 0%, #0066e8 100%);
+    color: #fff;
+    padding: 12px 20px;
+    text-align: center;
+    border-bottom: none;
+  }
+
+  .el-dialog__title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .el-dialog__body {
+    max-height: 45vh;
+    overflow: hidden;
+    padding: 12px 16px;
+    background: #fff;
+  }
+
+  .el-dialog__footer {
+    padding: 12px 20px;
+    background: #f9f9f9;
+    border-top: 1px solid #eee;
+  }
+}
+
+// ============================================
+// Global mobile dialog adaptation
+// All el-dialogs teleported to body need non-scoped responsive styles
+// ============================================
+
+// Common max-width safety net for all dialog classes
+.monitor-dialog.el-dialog,
+.token-dialog.el-dialog,
+.notify-config-dialog.el-dialog,
+.history-dialog.el-dialog {
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+}
+
+@media screen and (max-width: 768px) {
+  // --- Token dialog ---
+  .token-dialog.el-dialog {
+    // EP 新版在弹窗根上有 16px 横向 padding，叠加上面桌面规则里 __body 的 25px，
+    // 手机上内容只剩 ~257px（390 宽的屏），文字被挤成竖排。间距交给
+    // .dialog-header(20px 16px) 与 .dialog-body(16px) 自己出，这里全清零。
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+
+    .el-dialog__body {
+      padding: 0 !important;
+    }
+
+    width: calc(100vw - 24px) !important;
+    box-sizing: border-box;
+    border-radius: 16px;
+
+    .dialog-header {
+      padding: 20px 16px;
+    }
+
+    .dialog-title {
+      font-size: 18px;
+    }
+
+    .dialog-subtitle {
+      font-size: 13px;
+    }
+
+    .dialog-body {
+      padding: 16px;
+    }
+
+    // 「微信推送自检 + 已绑定SPT_xxx」一行放不下时换行，不要把标题挤成一字一行
+    .push-check-head {
+      flex-wrap: wrap;
+      row-gap: 4px;
+    }
+
+    .code-input-group {
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .code-btn {
+      width: 100%;
+      min-width: auto;
+    }
+  }
+
+  // --- Notify config dialog ---
+  .notify-config-dialog.el-dialog {
+    width: calc(100vw - 24px) !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+
+    .el-dialog__body {
+      max-height: 55vh;
+    }
+  }
+
+  // --- Monitor dialog ---
+  .monitor-dialog.el-dialog {
+    width: calc(100vw - 24px) !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin: 16px auto !important;
+
+    .el-dialog__body {
+      padding: 16px 12px;
+      max-height: 65vh;
+      overflow-y: auto;
+    }
+
+    .el-form {
+      .el-form-item__label {
+        font-size: 14px;
+      }
+
+      .el-form-item {
+        margin-bottom: 20px;
+      }
+
+      .el-input-number .el-input__inner {
+        font-size: 15px;
+      }
+
+      .el-select .el-input__inner {
+        font-size: 15px;
+      }
+
+      .el-checkbox-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 4px;
+
+        .el-checkbox {
+          margin-right: 0;
+          padding: 6px 10px;
+          border: 1px solid #dcdfe6;
+          border-radius: 6px;
+
+          &.is-checked {
+            border-color: #007aff;
+            background-color: #e6f2ff;
+          }
+        }
+      }
+
+      .el-row .el-col {
+        max-width: 100%;
+        flex: 0 0 100%;
+      }
+    }
+  }
+
+  // --- History dialog ---
+  .history-dialog.el-dialog {
+    // 与其他弹窗统一 24px 边距；用 100% 而非 100vw（桌面端不把滚动条宽度算进去）
+    width: calc(100% - 24px) !important;
+    margin: 16px auto !important;
+
+    .el-dialog__body {
+      padding: 12px 8px;
+    }
+  }
+
+  // --- Common dialog footer ---
+  .el-dialog .dialog-footer {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+
+    .el-button {
+      flex: 1;
+      font-size: 15px !important;
+      padding: 12px 0 !important;
+      height: auto !important;
+      min-height: 42px;
+    }
+  }
+
+  // --- 账号弹窗（token-dialog）页签：360px 宽下四个页签挤不下，
+  //     关闭箭头翻页、改用原生触摸横滑（el-tabs 的 wheel 翻页在触屏上无效）
+  .token-dialog.el-dialog {
+    .el-tabs__nav-prev,
+    .el-tabs__nav-next {
+      display: none;
+    }
+
+    .el-tabs__nav-scroll {
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .el-tabs__nav-wrap::after {
+      display: none;
+    }
+
+    .el-tabs__item {
+      padding: 0 10px;
+      font-size: 13px;
+
+      .tab-label {
+        gap: 3px;
+        font-size: 13px;
+      }
+    }
+  }
+}
+
+
+// ============================================
+// 全局动效层（Apple Fluid Interfaces 风格）
+// 只动 transform / opacity（合成器友好、手机不掉帧）；默认临界阻尼无回弹；
+// 按下即反馈（pointer-down 生效，不等 click）；系统开了"减弱动态效果"时全部降级。
+// ============================================
+
+// 1) 弹窗关闭按钮：学习通助手 #ne-21close 同款圆润玻璃按钮
+.token-dialog,
+.notify-config-dialog,
+.monitor-dialog,
+.history-dialog {
+  .el-dialog__headerbtn {
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+
+    .el-dialog__close {
+      color: rgba(15, 23, 42, 0.72);
+      font-size: 16px;
+      padding: 6px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.58);
+      box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.88),
+        0 1px 2px rgba(15, 23, 42, 0.08);
+      transition: background 180ms ease, color 180ms ease, transform 120ms ease-out;
+    }
+
+    &:hover .el-dialog__close {
+      background: rgba(255, 255, 255, 0.86);
+      color: rgba(15, 23, 42, 0.94);
+    }
+
+    &:active .el-dialog__close {
+      transform: scale(0.90);
+    }
+  }
+}
+
+// 2) 按下即反馈：可点元素按下立刻缩到 96%，松手弹回——iOS 按压手感
+.el-button:not(.is-text):not(.is-link),
+.submit-btn,
+.switch-btn,
+.tab-item,
+.schedule-btn,
+.fav-btn,
+.store-record-btn,
+.token-btn,
+.mode-switch button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  // EP 自带 transition: all .1s，这里列全才能既加 transform 又不弄丢悬停变色渐变
+  transition: transform 100ms ease-out, color 100ms ease, background-color 100ms ease,
+    border-color 100ms ease, box-shadow 200ms ease;
+}
+
+.el-button:not(.is-text):not(.is-link):active,
+.submit-btn:active,
+.switch-btn:active,
+.tab-item:active,
+.schedule-btn:active,
+.fav-btn:active,
+.store-record-btn:active,
+.token-btn:active,
+.mode-switch button:active {
+  transform: scale(0.96);
+}
+
+// 3) 路由页切换：退场快、进场慢一拍，整体轻浮起（配合 App.vue 的 <transition name="page">）
+.page-enter-active {
+  transition: opacity 180ms ease-out, transform 220ms cubic-bezier(0.22, 0.8, 0.36, 1);
+}
+
+.page-leave-active {
+  transition: opacity 120ms ease-in, transform 120ms ease-in;
+}
+
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+// 4) 加载骨架屏流光：暗示"正在加载"而不是"卡死了"
+.loading-skeleton {
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+    animation: xc-shimmer 1.5s ease-in-out infinite;
+  }
+}
+
+@keyframes xc-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+// 5) 系统减弱动效：全站退化为 150ms 纯淡化，位移清零（前庭安全）。
+//    全站唯一的一份（theme.scss 旧块已并入这里）——两份同特异性 !important 会靠
+//    导入顺序决定胜负，改这里的值前先确认没人在别处另开 reduce 块。
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 150ms !important;
+  }
+
+  .page-enter-from,
+  .page-leave-to {
+    transform: none;
+  }
+
+  // 按压缩放是位移类反馈，降级用户不要（自定义按钮类与按压反馈名单保持一致）
+  .el-button:active,
+  .submit-btn:active,
+  .switch-btn:active,
+  .tab-item:active,
+  .schedule-btn:active,
+  .fav-btn:active,
+  .store-record-btn:active,
+  .token-btn:active,
+  .mode-switch button:active {
+    transform: none;
+  }
+}

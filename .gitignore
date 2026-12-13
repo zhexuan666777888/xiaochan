@@ -1,0 +1,41 @@
+# === Build outputs ===
+backend/target/
+frontend/dist/
+frontend/dist-ssr/
+frontend/node_modules/
+deploy/backend/*.jar
+deploy/frontend/
+*.jar
+*.war
+*.tsbuildinfo
+
+# === Runtime data, databases & secrets (NEVER COMMIT) ===
+backend/data/
+deploy/data/
+deploy/管理员密码.txt
+*.mv.db
+*.trace.db
+*.lock.db
+*.db
+.env
+.env.*
+!.env.example
+
+# === Logs & temporary files ===
+logs/
+backend/logs/
+deploy/logs/
+*.log
+*.bak
+*.tmp
+*.orig
+
+# === IDE & OS ===
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

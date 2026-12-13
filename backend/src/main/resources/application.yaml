@@ -1,0 +1,49 @@
+server:
+  port: 10234
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/xiaocan;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=FALSE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;NON_KEYWORDS=USER;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+  jackson:
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+    serialization:
+      write-dates-as-timestamps: false
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+system:
+  initial-admin-password: ${INITIAL_ADMIN_PASSWORD:} # 仅首次创建管理员时使用；留空不创建默认口令账号
+  web-url: ${SYSTEM_WEB_URL:} # web url，末尾不带 /
+  # 本机免登录模式：本机开发保持 true；公网部署必须 AUTH_LOCAL_MODE=false，匿名请求一律 401
+  auth-local-mode: ${AUTH_LOCAL_MODE:true}
+  # 晓晓 token 跨用户回退（亲友可借用机主 token 查询）；不想让陌生人消耗机主返利身份时设 false
+  xiaoxiao-fallback-owner-token: ${XIAOXIAO_FALLBACK_OWNER_TOKEN:true}
+  xiaoxiao:
+    token: ${XIAOXIAO_TOKEN:} # 晓晓返利 xx-token（可选，支持免登录抓取；填入抓包得到的 xx-token 可获取专享活动）
+    ad-code: ${XIAOXIAO_AD_CODE:320206} # 行政区划代码（320206=无锡新吴区）；晓晓列表接口不带 adCode 返回空列表，换城市需更新
+    enabled: true
+
+  # 小蚕渠道静态参数：与当前官方小程序请求协议一致，版本更新时核对 version 和 referer。
+  xiaochan:
+    version: 3.21.6.81
+    referer: https://servicewechat.com/wx52ae177248081591/812/page-frame.html
+    user-agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36 MicroMessenger/7.0.20.1781(0x6700143B) NetType/WIFI MiniProgramEnv/Windows WindowsWechat/WMPF WindowsWechat(0x63090a13) UnifiedPCWindowsWechat(0xf254173b) XWEB/19027"
+    proxy-enabled: ${XIAOCHAN_PROXY_ENABLED:false}
+    proxy-host: ${XIAOCHAN_PROXY_HOST:}
+    proxy-port: ${XIAOCHAN_PROXY_PORT:0}
+    proxy-type: ${XIAOCHAN_PROXY_TYPE:HTTP}

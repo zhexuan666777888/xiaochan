@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="/favicon.ico">
+    <!-- viewport-fit=cover：iOS 刘海屏/底部横条（Home Indicator）需要 safe-area 适配 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f5f5f7">
+    <title>小蚕惠生活</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      // Vue 加载前同步判断，避免 NavBar 闪烁
+      if (window.location.pathname.startsWith('/s/')) {
+        document.getElementById('app').setAttribute('data-hide-nav', 'true')
+      }
+    </script>
+    <style>
+      #app[data-hide-nav="true"] .navbar { display: none !important; }
+    </style>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

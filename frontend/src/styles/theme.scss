@@ -1,0 +1,322 @@
+// ============================================
+// 主题：Apple 风格（apple-design skill 落地版）
+// 结构：系统字 + 按尺寸收紧的字距 / 半透明材料层级 / 按压即时反馈 /
+//       弹簧感过渡 / prefers-reduced-* 无障碍降级
+// 引入顺序：element-plus css → global.scss → 本文件（最后加载，覆盖生效）
+// ============================================
+
+// ---------- 色板变量（Apple 系统 Adjusted） ----------
+:root {
+  // 中性色（apple.com 网页体系）
+  --xc-bg: #f5f5f7; // 页面底
+  --xc-bg-raised: #fbfbfd;
+  --xc-text: #1d1d1f; // 近黑主文字
+  --xc-text-regular: #424245;
+  --xc-text-secondary: #6e6e73;
+  --xc-text-hint: #86868b;
+  --xc-border: rgba(0, 0, 0, 0.08); // hairline
+  --xc-separator: rgba(0, 0, 0, 0.12);
+
+  // tint（iOS 系统蓝）
+  --xc-primary: #007aff;
+  --xc-primary-deep: #0071e3; // apple.com CTA 蓝
+  --xc-primary-darker: #0066cc;
+  --xc-primary-soft: #eaf3ff; // 浅蓝 tint 底
+  --xc-primary-soft-hover: #d8eaff;
+  --xc-primary-border: #b4d7ff;
+  --xc-primary-text: #0066cc; // 浅底上的可读蓝字
+
+  // 材料（学习通助手 #ne-21box 同款 Liquid Glass：高透光折射 + 顶光镜面内高光 + 五层景深阴影）
+  // 性能优化：仅在悬浮顶栏/弹窗使用实时 backdrop-filter；列表卡片采用高透多层折射渐变 + 镜面高光，零 GPU 离屏模糊开销
+  --material-chrome: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(241, 245, 249, 0.58) 100%);
+  --material-card: linear-gradient(165deg, rgba(255, 255, 255, 0.80) 0%, rgba(248, 250, 252, 0.66) 52%, rgba(241, 245, 249, 0.74) 100%);
+  --material-card-inner: rgba(255, 255, 255, 0.56);
+  --material-modal: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(241, 245, 249, 0.66) 100%);
+  --material-blur: blur(18px) saturate(180%);
+  --material-blur-strong: blur(22px) saturate(185%);
+  --hairline-top: 1px solid rgba(255, 255, 255, 0.88);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.86);
+  --glass-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.07),
+    0 18px 36px -12px rgba(15, 23, 42, 0.14),
+    0 8px 20px -6px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+  --glass-pill-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 4px 10px -2px rgba(15, 23, 42, 0.10);
+
+  // ---------- Element Plus 变量整体换肤 ----------
+  --el-color-primary: var(--xc-primary);
+  --el-color-primary-dark-2: var(--xc-primary-deep);
+  --el-color-primary-light-3: #4da3ff;
+  --el-color-primary-light-5: #80bdff;
+  --el-color-primary-light-7: #b3d7ff;
+  --el-color-primary-light-8: #cce3ff;
+  --el-color-primary-light-9: #e6f2ff;
+
+  --el-border-radius-base: 12px;
+  --el-text-color-primary: var(--xc-text);
+  --el-text-color-regular: var(--xc-text-regular);
+  --el-text-color-secondary: var(--xc-text-secondary);
+  --el-text-color-placeholder: var(--xc-text-hint);
+
+  --el-border-color: rgba(15, 23, 42, 0.10);
+  --el-border-color-light: rgba(15, 23, 42, 0.08);
+  --el-border-color-lighter: rgba(15, 23, 42, 0.06);
+  --el-border-color-extra-light: rgba(15, 23, 42, 0.04);
+
+  --el-fill-color: rgba(255, 255, 255, 0.58);
+  --el-fill-color-light: rgba(255, 255, 255, 0.52);
+  --el-fill-color-lighter: rgba(255, 255, 255, 0.46);
+  --el-fill-color-extra-light: rgba(255, 255, 255, 0.42);
+  --el-bg-color-page: transparent;
+  --el-bg-color-overlay: rgba(255, 255, 255, 0.82);
+}
+
+// ---------- 页面底：单层 GPU 合成环境光场（移除 background-attachment: fixed 避免滚动重绘） ----------
+html {
+  background-color: #e8f0fe;
+  background-image: linear-gradient(135deg, #e2eeff 0%, #ebeef8 38%, #e2faeb 74%, #fcebf4 100%);
+}
+
+body {
+  position: relative;
+  background: transparent !important;
+  color: var(--xc-text);
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI',
+    'PingFang SC', 'Helvetica Neue', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+
+  // 独立 GPU 合成层：固定在视口底层，滚动时零重绘，供半透明玻璃卡片透出多维流光色泽
+  &::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    pointer-events: none;
+    transform: translateZ(0);
+    background:
+      radial-gradient(640px circle at 14% 18%, rgba(56, 189, 248, 0.30), transparent 62%),
+      radial-gradient(600px circle at 86% 22%, rgba(99, 102, 241, 0.24), transparent 62%),
+      radial-gradient(640px circle at 76% 82%, rgba(16, 185, 129, 0.22), transparent 64%),
+      radial-gradient(540px circle at 20% 80%, rgba(244, 114, 182, 0.18), transparent 62%),
+      linear-gradient(135deg, #e2eeff 0%, #ebeef8 38%, #e2faeb 74%, #fcebf4 100%);
+  }
+}
+
+// skill §15：字号分层的字距——大字收紧、小字不动
+h1, h2, h3 {
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  font-weight: 650;
+}
+
+h4, h5 {
+  letter-spacing: -0.01em;
+}
+
+// ---------- 半透明材料：卡片（高透多层折射渐变 + 顶光镜面内高光 + 五层景深阴影，移除高频 backdrop-filter） ----------
+.el-card {
+  --el-card-border-color: rgba(255, 255, 255, 0.86);
+  --el-card-border-radius: 22px;
+  --el-card-bg-color: transparent;
+  background: var(--material-card) !important;
+  border: var(--glass-border) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--glass-shadow) !important;
+}
+
+.el-card__header {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(248, 250, 252, 0.36) 100%);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+    pointer-events: none;
+  }
+}
+
+// ---------- 半透明材料：弹窗（学习通助手 #ne-21box 悬浮窗质感） ----------
+.el-overlay {
+  background-color: rgba(15, 23, 42, 0.32) !important;
+  backdrop-filter: blur(8px) saturate(140%);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+}
+
+.el-dialog {
+  --el-dialog-bg-color: transparent;
+  background: var(--material-modal) !important;
+  backdrop-filter: var(--material-blur-strong) !important;
+  -webkit-backdrop-filter: var(--material-blur-strong) !important;
+  border: var(--glass-border) !important;
+  border-radius: 22px !important;
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.09),
+    0 24px 48px -12px rgba(15, 23, 42, 0.42),
+    0 10px 26px -8px rgba(15, 23, 42, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.06) !important;
+}
+
+.el-message-box {
+  background: var(--material-modal) !important;
+  backdrop-filter: var(--material-blur-strong) !important;
+  -webkit-backdrop-filter: var(--material-blur-strong) !important;
+  border-radius: 22px !important;
+  border: var(--glass-border) !important;
+  box-shadow: var(--glass-shadow) !important;
+}
+
+.el-message {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(241, 245, 249, 0.68) 100%) !important;
+  backdrop-filter: var(--material-blur) !important;
+  -webkit-backdrop-filter: var(--material-blur) !important;
+  border: var(--glass-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--glass-shadow) !important;
+}
+
+// ---------- 表格 ----------
+.el-table {
+  --el-table-header-bg-color: rgba(255, 255, 255, 0.45);
+  --el-table-header-text-color: #475569;
+  --el-table-row-hover-bg-color: rgba(0, 122, 255, 0.06);
+  --el-table-border-color: rgba(15, 23, 42, 0.06);
+  --el-table-bg-color: rgba(255, 255, 255, 0.42);
+  --el-table-tr-bg-color: rgba(255, 255, 255, 0.42);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+// ---------- 输入框（学习通 .ne21-select 半透玻璃输入槽） ----------
+.el-input__wrapper,
+.el-textarea__inner {
+  background-color: rgba(255, 255, 255, 0.58) !important;
+  border: 1px solid rgba(255, 255, 255, 0.76) !important;
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  border-radius: 12px !important;
+  transition: background-color 0.2s, box-shadow 0.2s !important;
+}
+
+.el-input__wrapper.is-focus,
+.el-textarea__inner:focus {
+  background-color: rgba(255, 255, 255, 0.86) !important;
+  box-shadow:
+    0 0 0 1px rgba(0, 122, 255, 0.35),
+    0 0 0 3px rgba(0, 122, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+// ---------- 按钮：pill 形 + 按压即时反馈（skill §1：press-down 即响应） ----------
+.el-button {
+  border-radius: 980px;
+  transition:
+    transform 100ms ease-out,
+    box-shadow 200ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.el-button--large {
+  border-radius: 980px;
+}
+
+.el-button--primary {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 2px 10px -2px rgba(0, 113, 227, 0.5);
+}
+
+// ---------- 下拉浮层 ----------
+.el-popper.is-light {
+  border: var(--hairline-top);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.05),
+    0 16px 32px -16px rgba(0, 0, 0, 0.28);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: var(--material-blur);
+  -webkit-backdrop-filter: var(--material-blur);
+}
+
+// ---------- 滚动条 / 选区 ----------
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.18);
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.32);
+}
+
+::selection {
+  background: rgba(0, 122, 255, 0.22);
+}
+
+// ---------- 无障碍降级（skill §14） ----------
+// 减少动态（prefers-reduced-motion）降级已并入 global.scss 动效层那一份——全站只留一块，
+// 避免"同特异性 !important 靠导入顺序定胜负"的隐患，别在这里再开。
+
+// 减少透明度：材质变实、去掉 blur
+@media (prefers-reduced-transparency: reduce) {
+  .el-card,
+  .el-dialog,
+  .el-message,
+  .navbar,
+  .el-popper.is-light {
+    background: #ffffff;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+// 提高对比度：近实底 + 明确描边
+@media (prefers-contrast: more) {
+  .el-card,
+  .el-dialog,
+  .navbar {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.4);
+  }
+}
+
+// ---------- 兜底降级：不支持 backdrop-filter ----------
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .el-card,
+  .el-dialog,
+  .el-message,
+  .navbar {
+    background: #ffffff;
+  }
+}
